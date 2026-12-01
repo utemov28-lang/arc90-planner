@@ -1,5 +1,5 @@
 // Service worker: офлайн-режим для приложения. При изменении файлов увеличьте VERSION.
-const VERSION = 'focus90-v2';
+const VERSION = 'focus90-v3';
 const SHELL = [
   './', './index.html', './app.css', './manifest.webmanifest',
   './js/main.js', './js/storage.js', './js/model.js', './js/payments.js',
