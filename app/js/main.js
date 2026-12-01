@@ -3,7 +3,7 @@ import * as store from './storage.js';
 import * as M from './model.js';
 import { startPayment } from './payments.js';
 
-const APP_VERSION = '0.1.0-prototype';
+const APP_VERSION = '0.2.0-prototype';
 let state = store.load();
 const root = document.getElementById('root');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -175,7 +175,7 @@ function viewProgress() {
     </div>
     <div class="card"><div class="kicker">${CONFIG.arcLength} дней</div>
       <div class="cal" role="grid" aria-label="Календарь арки">${cal.map((c) => `<div class="cell ${c.s} ${c.isToday ? 'today' : ''}" title="День ${c.i}: ${M.human(c.k)}">${c.i}</div>`).join('')}</div>
-      <div class="legend"><span><i style="background:var(--accent)"></i>засчитан</span><span><i style="background:var(--tired)"></i>«без сил»</span><span><i style="background:var(--miss)"></i>пропуск</span><span><i style="background:var(--bg2);outline:2px solid var(--ink)"></i>сегодня</span></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>засчитан</span><span><i style="background:var(--tired)"></i>«без сил»</span><span><i style="background:var(--miss)"></i>пропуск</span><span><i style="background:var(--bg2);outline:2px solid var(--accent2)"></i>сегодня</span></div>
     </div>
     ${verLine()}${tabs('progress')}`;
 }
