@@ -3,7 +3,7 @@ import * as store from './storage.js';
 import * as M from './model.js';
 import { startPayment } from './payments.js';
 
-const APP_VERSION = '0.3.0-prototype';
+const APP_VERSION = '0.4.0-prototype';
 let state = store.load();
 const root = document.getElementById('root');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,13 +27,13 @@ const topBar = (right = '') => `
   <div class="bar"><a class="brand" href="../" title="На сайт"><img src="../favicon.svg" alt=""><span>${esc(CONFIG.productName)}</span></a>${right}</div>`;
 const tabs = (active) => `
   <div class="tabs"><nav>
-    <a href="#today" class="${active === 'today' ? 'active' : ''}"><span>☀️</span>Сегодня</a>
-    <a href="#progress" class="${active === 'progress' ? 'active' : ''}"><span>🗓️</span>Прогресс</a>
-    <a href="#week" class="${active === 'week' ? 'active' : ''}"><span>📊</span>Неделя</a>
+    <a href="#today" class="${active === 'today' ? 'active' : ''}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>Сегодня</a>
+    <a href="#progress" class="${active === 'progress' ? 'active' : ''}"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>Прогресс</a>
+    <a href="#week" class="${active === 'week' ? 'active' : ''}"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></svg>Неделя</a>
   </nav></div>`;
 const verLine = () => `<button class="ver" data-act="ver">${esc(CONFIG.productName)} · версия ${APP_VERSION}</button>`;
 function trialChip() {
-  if (state.paid) return '<span class="chip">Доступ навсегда ✓</span>';
+  if (state.paid) return '<span class="chip">Доступ навсегда</span>';
   const t = M.trialInfo(state);
   return `<span class="chip ${t.left <= 2 ? 'warn' : ''}">Бесплатно: ${t.left} ${M.plural(t.left, 'день', 'дня', 'дней')}</span>`;
 }
@@ -69,7 +69,7 @@ function viewOnboarding() {
     body = `<div class="kicker">Шаг 3 из 4</div><h1>Главное дело дня</h1>
       <p class="muted">Что вы будете делать каждый день ради цели «${esc(ob.goal)}»?</p>
       <input class="line" id="mainTask" maxlength="60" placeholder="Например: час над дипломом" value="${esc(ob.mainTask)}">
-      <label class="lab" for="minTask">🪫 Минимум на день «без сил»</label>
+      <label class="lab" for="minTask">Минимум на день «без сил»</label>
       <input class="line" id="minTask" maxlength="60" placeholder="5 минут: ${esc(ob.mainTask || 'главное дело')}" value="${esc(ob.minTask)}">
       <div class="hint">В плохой день достаточно сделать минимум — и день засчитается. Можно оставить пустым.</div>`;
     canNext = ob.mainTask.trim().length > 1;
@@ -105,7 +105,7 @@ function finishOnboarding() {
   state.trialStart = today;
   persist();
   go('today');
-  toast('Арка создана! 🔥');
+  toast('Арка создана. День 1.');
 }
 
 // ---------- Сегодня ----------
@@ -127,13 +127,13 @@ function viewToday() {
     <button class="check ${d.habits[h.id] ? 'on' : ''}" data-act="habit-toggle" data-id="${h.id}">
       <span class="box"></span><span class="lbl">${esc(h.name)}</span>${d.tired ? '<span class="opt">по желанию</span>' : ''}</button>`).join('');
   return `${topBar(trialChip())}
-    <div class="kicker">День ${st.idx} из ${CONFIG.arcLength} · серия ${s} ${s ? '🔥' : ''}</div>
+    <div class="kicker num">День ${st.idx} из ${CONFIG.arcLength} · серия ${s}</div>
     <h1>Сегодня, <span class="muted" style="font-weight:600">${esc(M.human(st.today))}</span></h1>
     ${counted
-      ? `<div class="status ok">✓ День засчитан${d.tired ? ' в режиме «без сил»' : ''}. Так держать!</div>`
+      ? `<div class="status ok">День засчитан${d.tired ? ' (минимум, «без сил»)' : ''}.</div>`
       : `<div class="status wait">${d.tired ? 'Сделайте минимум — и день засчитается' : 'Отметьте главное дело, чтобы засчитать день'}</div>`}
     <button class="tired-toggle ${d.tired ? 'on' : ''}" data-act="tired" aria-pressed="${d.tired}">
-      <span><b>🪫 Без сил</b><br><span class="small muted">${d.tired ? 'План сжат до минимума' : 'Плохой день? Сожмём план до минимума'}</span></span><span class="sw"></span></button>
+      <span><b>Без сил</b><br><span class="small muted">${d.tired ? 'План сжат до минимума' : 'Плохой день? Сожмём план до минимума'}</span></span><span class="sw"></span></button>
     <div class="card">
       <div class="kicker">${d.tired ? 'Минимум на сегодня' : 'Главное дело'}</div>
       <button class="check main ${d.main ? 'on' : ''}" data-act="main-toggle"><span class="box"></span><span class="lbl">${esc(d.tired ? p.minTask : p.mainTask)}</span></button>
@@ -142,13 +142,13 @@ function viewToday() {
     <div class="card"><div class="kicker">Привычки · ${p.habits.filter((h) => d.habits[h.id]).length}/${p.habits.length}</div>${habitsHtml}</div>
     <div class="card"><div class="kicker">Строчка дня</div>
       <input class="line" id="note" maxlength="140" placeholder="Одна фраза о сегодняшнем дне" value="${esc(d.note)}"></div>
-    <div class="card small muted">🎯 Цель арки: <b style="color:var(--ink)">${esc(p.goal)}</b></div>
+    <div class="card small muted">Цель: <b style="color:var(--ink)">${esc(p.goal)}</b></div>
     ${verLine()}${tabs('today')}`;
 }
 
 function viewFinished() {
   const total = M.countedTotal(state);
-  return `${topBar(trialChip())}<div style="text-align:center"><div class="hero-ico">🏁</div><h1>Арка завершена!</h1>
+  return `${topBar(trialChip())}<div style="text-align:center"><div class="hero-ico num">90/90</div><h1>Арка завершена</h1>
     <p class="muted">${CONFIG.arcLength} дней позади. Засчитано ${total} ${M.plural(total, 'день', 'дня', 'дней')}, лучшая серия — ${M.bestStreak(state)}.</p></div>
     <div class="card"><div class="kicker">Цель</div><b>${esc(state.profile.goal)}</b></div>
     <a class="btn ghost" href="#progress" style="margin-bottom:8px">Посмотреть календарь</a>
@@ -169,7 +169,7 @@ function viewProgress() {
       <div class="progress"><span style="width:${pct}%"></span></div>
       <div class="small muted">${M.human(p.startDate)} → ${M.human(st.endDate)} · пройдено ${pct}%</div></div>
     <div class="stats">
-      <div class="stat"><b>${M.streak(state)}🔥</b><span>серия</span></div>
+      <div class="stat"><b>${M.streak(state)}</b><span>серия</span></div>
       <div class="stat"><b>${total}</b><span>засчитано</span></div>
       <div class="stat"><b>${M.bestStreak(state)}</b><span>лучшая серия</span></div>
     </div>
@@ -221,7 +221,7 @@ function viewWeek() {
 function viewPaywall() {
   const total = state.profile ? M.countedTotal(state) : 0;
   return `${topBar('<span class="chip warn">Бесплатный период закончился</span>')}
-    <div class="pay"><div class="hero-ico">🔓</div>
+    <div class="pay">
       <h1>Продолжить арку</h1>
       <p class="muted">${CONFIG.trialDays} бесплатных дней прошли. У вас уже ${total} ${M.plural(total, 'засчитанный день', 'засчитанных дня', 'засчитанных дней')} и серия ${M.streak(state)} 🔥 — все записи сохранены.</p>
       <div class="price">${priceLabel()}</div>
@@ -231,7 +231,7 @@ function viewPaywall() {
         <li>Без подписки и автосписаний</li>
         <li>Карта или СБП через ЮKassa</li>
         <li>Возврат в течение ${CONFIG.refundDays} дней</li></ul></div>
-      <button class="btn grad" data-act="pay">Оплатить ${priceLabel()}</button>
+      <button class="btn" data-act="pay">Оплатить ${priceLabel()}</button>
       <p class="small muted">Нажимая «Оплатить», вы принимаете <a href="../offer.html">оферту</a>. Вопросы: ${esc(CONFIG.supportEmail)}</p>
     </div>${verLine()}`;
 }
@@ -239,7 +239,7 @@ function viewPaywall() {
 // ---------- Debug ----------
 function viewDebug() {
   return `<div class="modal" data-act="dbg-close-bg"><div class="sheet" role="dialog" aria-label="Демо-панель">
-    <h2>🛠 Демо-панель</h2>
+    <h2>Демо-панель</h2>
     <p class="small muted">Сегодня в приложении: <b>${M.human(M.todayKey(state), true)}</b> (сдвиг ${state.debugOffset >= 0 ? '+' : ''}${state.debugOffset} дн.). Оплачено: ${state.paid ? 'да' : 'нет'}.</p>
     <div class="row"><button class="btn ghost sm" data-act="dbg-shift" data-n="-1">−1 день</button><button class="btn ghost sm" data-act="dbg-shift" data-n="1">+1 день</button><button class="btn ghost sm" data-act="dbg-shift" data-n="7">+7 дней</button></div>
     <div style="height:8px"></div>
@@ -274,7 +274,7 @@ function updateDay(fn) {
   const was = M.isCounted(d);
   fn(d);
   state.days[k] = d; persist();
-  if (!was && M.isCounted(d)) toast(d.tired ? 'Минимум сделан — день засчитан 🪫✓' : 'День засчитан! 🔥');
+  if (!was && M.isCounted(d)) toast(d.tired ? 'Минимум сделан. День засчитан.' : 'День засчитан.');
 }
 
 root.addEventListener('click', async (e) => {
@@ -308,7 +308,7 @@ root.addEventListener('click', async (e) => {
       el.disabled = true;
       try {
         const r = await startPayment({ userId: 'local' });
-        if (r.paid) { state.paid = true; state.paidAt = new Date().toISOString(); persist(); toast('Оплачено (демо). Спасибо! 🎉'); go('today'); return; }
+        if (r.paid) { state.paid = true; state.paidAt = new Date().toISOString(); persist(); toast('Оплачено (демо). Спасибо.'); go('today'); return; }
       } catch (err) { toast(err.message); }
       el.disabled = false; return;
     }
