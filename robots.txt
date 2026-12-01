@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+
+Sitemap: https://utemov28-lang.github.io/arc90-planner/sitemap.xml
